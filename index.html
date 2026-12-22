@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Good Morning & Sorry</title>
+  <style>
+    :root {
+      --bg: #fdf5e6;
+      --stripe: #f7ead4;
+      --card: rgba(255, 250, 242, 0.96);
+      --ink: #4a353b;
+      --muted: #8b6f76;
+      --pink: #f6c7d6;
+      --pink-deep: #e59ab3;
+      --lavender: #e4d8f7;
+      --mint: #d7f0e4;
+      --border: #e6cfd6;
+      --shadow: 0 18px 45px rgba(92, 58, 70, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      color: var(--ink);
+      font-family: "Trebuchet MS", "Comic Sans MS", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          var(--bg) 0px,
+          var(--bg) 28px,
+          var(--stripe) 28px,
+          var(--stripe) 56px
+        );
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .sparkles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .spark {
+      position: absolute;
+      font-size: 18px;
+      opacity: 0.45;
+      animation: floatUp 7s linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(105vh) rotate(0deg) scale(0.8); opacity: 0; }
+      15% { opacity: 0.55; }
+      85% { opacity: 0.45; }
+      100% { transform: translateY(-12vh) rotate(360deg) scale(1.15); opacity: 0; }
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 2.5px solid var(--border);
+      border-radius: 28px;
+      padding: 24px 20px;
+      box-shadow: var(--shadow);
+      animation: popIn 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--lavender);
+      color: var(--ink);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 1.55rem;
+      line-height: 1.25;
+      text-align: center;
+    }
+
+    .letter-box {
+      background: #fffdf9;
+      border: 2px dashed var(--pink-deep);
+      border-radius: 20px;
+      padding: 16px;
+      margin: 12px 0 16px;
+      font-size: 0.98rem;
+      line-height: 1.65;
+      white-space: pre-line;
+      text-align: left;
+    }
+
+    .subtext {
+      text-align: center;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.55;
+      margin: 0 0 16px;
+      white-space: pre-line;
+    }
+
+    .mascot-stage {
+      width: 176px;
+      height: 152px;
+      margin: 8px auto 16px;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle, #fff 45%, var(--lavender) 100%);
+      border-radius: 26px;
+      border: 2px solid var(--border);
+      animation: bob 2.4s ease-in-out infinite;
+    }
+
+    @keyframes bob {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-7px) rotate(1.5deg); }
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      position: relative;
+      min-height: 52px;
+    }
+
+    .btn {
+      border: 2px solid var(--ink);
+      border-radius: 18px;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.2s ease, opacity 0.2s ease;
+      box-shadow: 0 4px 0 var(--ink);
+    }
+
+    .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+    .btn-yes { background: var(--mint); color: var(--ink); }
+    .btn-no { background: var(--pink); color: var(--ink); }
+    .btn-soft { background: var(--lavender); color: var(--ink); }
+
+    .btn-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .reply-banner {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: #fff;
+      border: 2px solid var(--pink-deep);
+      text-align: center;
+      font-weight: 700;
+      font-size: 1rem;
+      animation: popIn 0.25s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="sparkles" id="sparkles"></div>
+
+  <div class="shell">
+    <main class="card" id="stageCard"></main>
+  </div>
+
+  <script>
+    const LETTER_DATA = {
+      badge: "For Mishuu 🫶🏻",
+      title: "I am Sorry",
+      letter: "I'm really sorry. Mujhe pata hai meri wajah se tumhara mood kharab hua. Tumhara gussa bilkul valid hai. Jab bhi ready ho, main sunne ke liye hoon. Situps bhi mar lunga .Promise aage se tone pe dhayan rakhunga.",
+      acceptBtn: "Aww, okay",
+      rejectBtn: "Not Accepted",
+      signer: "— Aashu"
+    };
+
+    // Flow: "gm" -> "sorry" (0 = screenshot letter, 1..8 = playful pages, 9 = final yay)
+    let phase = "gm";
+    let gmChoice = null; // null | "yes" | "no"
+    let sorryStep = 0;
+    let dodgeCount = 0;
+
+    function esc(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function mascotSvg(kind) {
+      const svgs = {
+        letter: `<svg width="128" height="120" viewBox="0 0 128 120">
+          <circle cx="64" cy="60" r="42" fill="#ffd6e0" stroke="#4a353b" stroke-width="3.5"/>
+          <circle cx="48" cy="54" r="5" fill="#4a353b"/><circle cx="80" cy="54" r="5" fill="#4a353b"/>
+          <path d="M53 69 Q64 78 75 69" fill="none" stroke="#4a353b" stroke-width="3.5" stroke-linecap="round"/>
+          <polygon points="34,34 42,13 55,28" fill="#ffc2d4" stroke="#4a353b" stroke-width="3.5"/>
+          <polygon points="94,34 86,13 73,28" fill="#ffc2d4" stroke="#4a353b" stroke-width="3.5"/>
+          <rect x="52" y="92" width="24" height="16" rx="3" fill="#fff" stroke="#4a353b" stroke-width="2.2"/>
+          <path d="M52 92 L64 101 L76 92" fill="none" stroke="#4a353b" stroke-width="2"/>
+          <text x="64" y="106" text-anchor="middle" font-size="9" fill="#e63946">♥</text>
+        </svg>`,
+        pig: `<svg width="128" height="120" viewBox="0 0 128 120">
+          <circle cx="64" cy="62" r="42" fill="#ffd6e0" stroke="#4a353b" stroke-width="3"/>
+          <ellipse cx="64" cy="70" rx="18" ry="13" fill="#ff9ebb" stroke="#4a353b" stroke-width="2.5"/>
+          <circle cx="58" cy="70" r="2.8" fill="#4a353b"/><circle cx="70" cy="70" r="2.8" fill="#4a353b"/>
+          <circle cx="47" cy="52" r="4.5" fill="#4a353b"/><circle cx="81" cy="52" r="4.5" fill="#4a353b"/>
+          <polygon points="35,34 42,14 55,28" fill="#ffb3c6" stroke="#4a353b" stroke-width="3"/>
+          <polygon points="93,34 86,14 73,28" fill="#ffb3c6" stroke="#4a353b" stroke-width="3"/>
+        </svg>`,
+        flower: `<svg width="128" height="120" viewBox="0 0 128 120">
+          <circle cx="64" cy="56" r="38" fill="#fff0f5" stroke="#4a353b" stroke-width="3"/>
+          <circle cx="51" cy="52" r="4" fill="#4a353b"/><circle cx="77" cy="52" r="4" fill="#4a353b"/>
+          <path d="M56 64 Q64 70 72 64" fill="none" stroke="#4a353b" stroke-width="2.8" stroke-linecap="round"/>
+          <circle cx="64" cy="94" r="14" fill="#ff8fab" stroke="#4a353b" stroke-width="2.5"/>
+          <circle cx="64" cy="94" r="5" fill="#ffe066"/>
+        </svg>`,
+        cake: `<svg width="128" height="120" viewBox="0 0 128 120">
+          <rect x="28" y="56" width="72" height="42" rx="12" fill="#ffc8dd" stroke="#4a353b" stroke-width="3"/>
+          <path d="M28 68 Q40 80 52 68 Q64 80 76 68 Q88 80 100 68" fill="#fff" stroke="#4a353b" stroke-width="2.5"/>
+          <rect x="60" y="32" width="8" height="24" rx="4" fill="#bde0fe" stroke="#4a353b" stroke-width="2.5"/>
+          <circle cx="64" cy="24" r="7" fill="#ffbe0b"/>
+        </svg>`,
+        momos: `<svg width="128" height="120" viewBox="0 0 128 120">
+          <path d="M22 84 Q34 38 64 38 Q94 38 106 84 Z" fill="#fff8eb" stroke="#4a353b" stroke-width="3"/>
+          <path d="M40 84 Q46 54 52 84 M58 84 Q64 50 70 84 M76 84 Q82 54 88 84" fill="none" stroke="#4a353b" stroke-width="2.5"/>
+          <text x="64" y="110" text-anchor="middle" font-size="14" fill="#4a353b">🥟</text>
+        </svg>`,
+        cry: `<svg width="128" height="120" viewBox="0 0 128 120">
+          <circle cx="64" cy="62" r="40" fill="#e0fbfc" stroke="#4a353b" stroke-width="3"/>
+          <circle cx="49" cy="56" r="4.5" fill="#4a353b"/><circle cx="79" cy="56" r="4.5" fill="#4a353b"/>
+          <path d="M47 64 L45 86 M81 64 L83 86" stroke="#48cae4" stroke-width="5" stroke-linecap="round"/>
+          <path d="M54 78 Q64 68 74 78" fill="none" stroke="#4a353b" stroke-width="3" stroke-linecap="round"/>
+        </svg>`,
+        lion: `<svg width="128" height="120" viewBox="0 0 128 120">
+          <circle cx="64" cy="62" r="44" fill="#f4a261" stroke="#4a353b" stroke-width="3"/>
+          <circle cx="64" cy="64" r="31" fill="#ffe8c2" stroke="#4a353b" stroke-width="2.5"/>
+          <circle cx="52" cy="58" r="4.5" fill="#4a353b"/><circle cx="76" cy="58" r="4.5" fill="#4a353b"/>
+          <path d="M54 73 Q64 82 74 73" fill="none" stroke="#4a353b" stroke-width="3" stroke-linecap="round"/>
+          <text x="64" y="113" text-anchor="middle" font-size="15">💪🏻</text>
+        </svg>`,
+        yay: `<svg width="128" height="120" viewBox="0 0 128 120">
+          <rect x="20" y="34" width="88" height="62" rx="16" fill="#e4d8f7" stroke="#4a353b" stroke-width="3"/>
+          <text x="64" y="63" text-anchor="middle" font-size="14" font-weight="700" fill="#4a353b">you are</text>
+          <text x="64" y="83" text-anchor="middle" font-size="14" font-weight="700" fill="#4a353b">amazing</text>
+        </svg>`
+      };
+      return svgs[kind] || svgs.letter;
+    }
+
+    const SORRY_STEPS = [
+      { type: "letter" },
+      { badge: "Page 2", title: "Pleasseeeee", sub: "Ek baar maaf kar do na", icon: "pig", yes: "Okay okay Fine", no: "No" },
+      { badge: "Page 3", title: "Are you sure?", sub: "Sach mein?", icon: "letter", yes: "Okay, forgiven", no: "Yes, I'm sure" },
+      { badge: "Page 4", title: "Flowers for you", sub: "Thoda sa mood light karne ke liye", icon: "flower", yes: "Aww, thankyou, forgiven", no: "No" },
+      { badge: "Page 5", title: "Okay Cake too....", sub: "Meetha kha lo", icon: "cake", yes: "Cake? I forgive you", no: "Still not enough" },
+      { badge: "Page 6", title: "Momos?", sub: "Ab toh maan jao", icon: "momos", yes: "Okay!! Fine", no: "NO" },
+      { badge: "Page 7", title: "Okay I'm leaving now, don't miss me", sub: "Chala gaya main...", icon: "cry", yes: "Wait, don't go! Forgiven", no: "Okay Byeee" },
+      { badge: "Page 8", title: "Please, I won't do it again", sub: "Pakka promise", icon: "pig", yes: "Okay, Accepted", no: "NO NO NO" },
+      { badge: "Page 9", title: "You can't click 'No' now, try clicking if you want", sub: "Bas ab maaf kar do", icon: "flower", yes: "Fine! Forgiven", no: "No", lockNo: true },
+      { badge: "Done!", title: "Yayyyy!! Thank you for forgiving", sub: "Dil se shukriya", icon: "yay", final: true }
+    ];
+
+    function render() {
+      const stage = document.getElementById("stageCard");
+
+      if (phase === "gm") {
+        const banner =
+          gmChoice === "yes"
+            ? `<div class="reply-banner">acha hai nice</div>`
+            : gmChoice === "no"
+              ? `<div class="reply-banner">aww koi na phirse so jao</div>`
+              : "";
+
+        const moveBtn =
+          gmChoice === "yes"
+            ? `<div class="btn-row"><button type="button" class="btn btn-soft" id="moveForwardBtn">Move Forward →</button></div>`
+            : "";
+
+        stage.innerHTML = `
+          <div class="badge">Good Morning</div>
+          <h1>hii goodmorning sher 💪🏻</h1>
+          <p class="subtext">uthe gyii ninni puri huii ?</p>
+          <div class="mascot-stage">${mascotSvg("lion")}</div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-yes" id="gmYes">Yess</button>
+            <button type="button" class="btn btn-no" id="gmNo">Nhii</button>
+          </div>
+          ${banner}
+          ${moveBtn}
+        `;
+
+        document.getElementById("gmYes").onclick = () => { gmChoice = "yes"; render(); };
+        document.getElementById("gmNo").onclick = () => { gmChoice = "no"; render(); };
+        document.getElementById("moveForwardBtn")?.addEventListener("click", () => {
+          phase = "sorry";
+          sorryStep = 0;
+          dodgeCount = 0;
+          render();
+        });
+        return;
+      }
+
+      const cur = SORRY_STEPS[sorryStep];
+      if (cur.type === "letter") {
+        stage.innerHTML = `
+          <div class="badge">${esc(LETTER_DATA.badge)}</div>
+          <h1>${esc(LETTER_DATA.title)}</h1>
+          <div class="letter-box">${esc(LETTER_DATA.letter)}</div>
+          <div class="mascot-stage">${mascotSvg("letter")}</div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-yes" id="firstYes">${esc(LETTER_DATA.acceptBtn)}</button>
+            <button type="button" class="btn btn-no" id="firstNo">${esc(LETTER_DATA.rejectBtn)}</button>
+          </div>
+          <div class="subtext" style="margin-top:14px;font-size:0.9rem;">${esc(LETTER_DATA.signer)}</div>
+        `;
+        document.getElementById("firstYes").onclick = () => { sorryStep = SORRY_STEPS.length - 1; render(); };
+        document.getElementById("firstNo").onclick = () => { sorryStep = 1; dodgeCount = 0; render(); };
+        return;
+      }
+
+      if (cur.final) {
+        stage.innerHTML = `
+          <div class="badge">${esc(cur.badge)}</div>
+          <h1>${esc(cur.title)}</h1>
+          <p class="subtext">${esc(cur.sub)} ${esc(LETTER_DATA.signer)}</p>
+          <div class="mascot-stage">${mascotSvg(cur.icon)}</div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-soft" id="replayBtn">Phir se dekho</button>
+          </div>
+        `;
+        document.getElementById("replayBtn").onclick = () => {
+          phase = "gm";
+          gmChoice = null;
+          sorryStep = 0;
+          dodgeCount = 0;
+          render();
+        };
+        return;
+      }
+
+      stage.innerHTML = `
+        <div class="badge">${esc(cur.badge)} / ${SORRY_STEPS.length - 1}</div>
+        <h1>${esc(cur.title)}</h1>
+        <p class="subtext">${esc(cur.sub)}</p>
+        <div class="mascot-stage">${mascotSvg(cur.icon)}</div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-yes" id="stepYes">${esc(cur.yes)}</button>
+          <button type="button" class="btn btn-no ${cur.lockNo ? "btn-disabled" : ""}" id="stepNo">${esc(cur.no)}</button>
+        </div>
+      `;
+
+      document.getElementById("stepYes").onclick = () => { sorryStep = SORRY_STEPS.length - 1; render(); };
+      const noBtn = document.getElementById("stepNo");
+      noBtn.onclick = () => {
+        if (cur.lockNo) return;
+        dodgeCount++;
+        if (dodgeCount < 2) {
+          noBtn.style.transform = `translate(${(Math.random() - 0.5) * 90}px, ${(Math.random() - 0.5) * 28}px)`;
+        } else {
+          dodgeCount = 0;
+          sorryStep = Math.min(SORRY_STEPS.length - 1, sorryStep + 1);
+          render();
+        }
+      };
+    }
+
+    const emojis = ["✨", "💕", "🌸", "⭐", "🎀"];
+    const sparkWrap = document.getElementById("sparkles");
+    for (let i = 0; i < 14; i++) {
+      const el = document.createElement("span");
+      el.className = "spark";
+      el.textContent = emojis[i % emojis.length];
+      el.style.left = (i * 7 + (i % 3) * 4) + "%";
+      el.style.animationDelay = (i * 0.6) + "s";
+      el.style.animationDuration = (6 + (i % 4)) + "s";
+      sparkWrap.appendChild(el);
+    }
+
+    render();
+  </script>
+</body>
+</html>
